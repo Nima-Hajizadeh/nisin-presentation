@@ -63,6 +63,7 @@ window.registerSlide({
           <div class="sim-panel-head">
             <span class="sim-panel-title">Toolbox</span>
             <span class="sim-panel-hint">Hover for specs · Drag or click</span>
+            <span class="sim-mobile-tap-hint" style="display: none;">Tap any unit to install</span>
           </div>
           <div class="sim-dock-body">
             <div>

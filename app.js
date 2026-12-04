@@ -386,6 +386,48 @@
     dom.timerResetBtn.addEventListener("click", resetTimer);
     dom.gridCloseBtn.addEventListener("click", () => toggleGrid(false));
     dom.gridModalBackdrop.addEventListener("click", () => toggleGrid(false));
+
+    // Safe touch swipe navigation (ignored on sliders, 3D canvases, simulator, and open modals)
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartTime = 0;
+    let touchTracking = false;
+
+    document.addEventListener(
+      "touchstart",
+      (e) => {
+        if (state.gridOpen || e.touches.length !== 1) {
+          touchTracking = false;
+          return;
+        }
+        const t = e.target;
+        if (t && t.closest && t.closest('input[type="range"], canvas, .sim-shell, .grid-modal')) {
+          touchTracking = false;
+          return;
+        }
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartTime = Date.now();
+        touchTracking = true;
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      "touchend",
+      (e) => {
+        if (!touchTracking || e.changedTouches.length !== 1) return;
+        touchTracking = false;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        const dt = Date.now() - touchStartTime;
+        if (dt < 550 && Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) nextSlide();
+          else prevSlide();
+        }
+      },
+      { passive: true }
+    );
   }
 
   function syncFromHash(options = {}) {
